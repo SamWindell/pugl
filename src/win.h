@@ -19,26 +19,30 @@ struct PuglWorldInternalsImpl {
 };
 
 struct PuglInternalsImpl {
-  PuglWinPFD      pfd;
-  int             pfId;
-  HWND            hwnd;
-  HCURSOR         cursor;
-  HDC             hdc;
-  HMONITOR        monitor;
-  WINDOWPLACEMENT oldPlacement;
-  PAINTSTRUCT     paint;
-  PuglBlob        clipboard;
-  char*           droppedUris;
-  size_t          droppedUrisLen;
-  PuglSurface*    surface;
-  double          scaleFactor;
-  bool            mapped;
-  bool            flashing;
-  bool            mouseTracked;
-  bool            minimized;
-  bool            maximized;
-  bool            fullscreen;
-  bool            activated;
+  PuglWinPFD              pfd;
+  int                     pfId;
+  HWND                    hwnd;
+  HCURSOR                 cursor;
+  HDC                     hdc;
+  HMONITOR                monitor;
+  WINDOWPLACEMENT         oldPlacement;
+  PAINTSTRUCT             paint;
+  PuglBlob                clipboard;
+  char*                   droppedUris;
+  size_t                  droppedUrisLen;
+  PuglSurface*            surface;
+  double                  scaleFactor;
+  bool                    mapped;
+  bool                    flashing;
+  bool                    mouseTracked;
+  bool                    minimized;
+  bool                    maximized;
+  bool                    fullscreen;
+  bool                    activated;
+  HWND                    lastFocus;
+  HHOOK                   keyboardHook;
+  bool                    wantsAllKeyboardEvents;
+  PuglKeyboardEventFilter keyboardEventFilter;
 };
 
 PUGL_API PuglWinPFD
