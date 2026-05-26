@@ -39,15 +39,17 @@ struct PuglWorldInternalsImpl {
 };
 
 struct PuglInternalsImpl {
-  NSApplication*   app;
-  PuglWrapperView* wrapperView;
-  NSView*          drawView;
-  NSCursor*        cursor;
-  PuglWindow*      window;
-  NSMutableArray*  registeredDropTypes;
-  PuglWorldState   oldWorldState;
-  uint32_t         mods;
-  bool             mouseTracked;
+  NSApplication*          app;
+  PuglWrapperView*        wrapperView;
+  NSView*                 drawView;
+  NSCursor*               cursor;
+  PuglWindow*             window;
+  NSMutableArray*         registeredDropTypes;
+  PuglWorldState          oldWorldState;
+  uint32_t                mods;
+  bool                    mouseTracked;
+  id                      keyEventMonitor;
+  PuglKeyboardEventFilter keyboardEventFilter;
 };
 
 #endif // PUGL_SRC_MAC_H
