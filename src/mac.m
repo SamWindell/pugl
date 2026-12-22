@@ -237,6 +237,10 @@ findView(PuglWorld* const world, const NSResponder* const wrapper)
 static void
 postEmptyEvent(PuglView* const view)
 {
+  if (view->world->type != PUGL_PROGRAM) {
+    return; // The event loop belongs to the host application
+  }
+
   NSEvent* const event =
     [NSEvent otherEventWithType:NSEventTypeApplicationDefined
                        location:NSMakePoint(0, 0)
