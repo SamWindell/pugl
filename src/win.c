@@ -875,6 +875,11 @@ handlePaint(PuglView* view)
     RECT          rects[32];
   } RegionData;
 
+  if (view->stage == PUGL_VIEW_STAGE_BLANKED) {
+    // The expose handler has pumped messages, validate the window and carry on
+    return DefWindowProc(view->impl->hwnd, WM_PAINT, 0, 0);
+  }
+
   // Get the update region
   HRGN      hrng = CreateRectRgn(0, 0, 0, 0);
   const int rc   = GetUpdateRgn(view->impl->hwnd, hrng, FALSE);

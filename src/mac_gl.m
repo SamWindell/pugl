@@ -108,6 +108,10 @@ ensureHint(PuglView* const view, const PuglViewHint hint, const int value)
 {
   PuglWrapperView* wrapper = (PuglWrapperView*)[self superview];
 
+  if (puglview->stage == PUGL_VIEW_STAGE_BLANKED) {
+    return; // The expose handler has caused a recursive draw
+  }
+
   [wrapper dispatchBlank];
   [wrapper dispatchExpose:rect type:PUGL_DAMAGE];
   [wrapper dispatchExpose:rect type:PUGL_EXPOSE];
