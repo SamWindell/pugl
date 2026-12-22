@@ -1997,13 +1997,30 @@ handleSelectionRequest(const PuglWorld* const              world,
     return PUGL_UNKNOWN_ERROR;
   }
 
+  int mode = PropModeReplace;
   if (request->target == atoms->TARGETS) {
+    // Many X11 clients only look for UTF8_STRING, so offer UTF-8 as that too
+    for (unsigned long i = 0; i < board->numFormats; ++i) {
+      if (board->formats[i] == atoms->text_plain_utf8) {
+        XChangeProperty(world->impl->display,
+                        request->requestor,
+                        request->property,
+                        XA_ATOM,
+                        32,
+                        PropModeReplace,
+                        (const uint8_t*)&atoms->UTF8_STRING,
+                        1);
+        mode = PropModeAppend;
+        break;
+      }
+    }
+
     XChangeProperty(world->impl->display,
                     request->requestor,
                     request->property,
                     XA_ATOM,
                     32,
-                    PropModeReplace,
+                    mode,
                     (const uint8_t*)board->formats,
                     (int)board->numFormats);
   } else {
@@ -2629,9 +2646,21 @@ puglSetClipboard(PuglView* const     view,
   PuglStatus              st      = puglSetBlob(&board->data, data, len);
 
   if (!st) {
-    const Atom format = {XInternAtom(display, type, 0)};
+    const PuglX11Atoms* const atoms = &view->world->impl->atoms;
 
-    st = setClipboardFormats(view, board, 1, &format);
+    if (!type || !strcmp(type, "text/plain") ||
+        !strcmp(type, "text/plain;charset=utf-8")) {
+      // Wayland clients (via XWayland) see these names as MIME types, and vary
+      // in which they look for
+      const Atom formats[] = {atoms->text_plain_utf8, atoms->text_plain};
+
+      st = setClipboardFormats(view, board, 2, formats);
+    } else {
+      const Atom format = {XInternAtom(display, type, 0)};
+
+      st = setClipboardFormats(view, board, 1, &format);
+    }
+
     XSetSelectionOwner(display, board->selection, impl->win, CurrentTime);
 
     board->source = impl->win;
