@@ -296,6 +296,8 @@ puglInitWorldInternals(PuglWorld* const world, const PuglWorldFlags flags)
   impl->atoms.XdndStatus        = XInternAtom(display, "XdndStatus", 0);
   impl->atoms.XdndTypeList      = XInternAtom(display, "XdndTypeList", 0);
   impl->atoms.text_plain        = XInternAtom(display, "text/plain", 0);
+  impl->atoms.text_plain_utf8 =
+    XInternAtom(display, "text/plain;charset=utf-8", 0);
   impl->atoms.text_uri_list     = XInternAtom(display, "text/uri-list", 0);
 
   // Open input method
@@ -1170,9 +1172,10 @@ getX11ActionAtom(const PuglView* const view, const PuglDataAction action)
 static void
 appendClipboardFormat(Display* const          display,
                       PuglX11Clipboard* const board,
-                      const Atom              atom)
+                      const Atom              atom,
+                      const Atom              typeAtom)
 {
-  char* const name = XGetAtomName(display, atom);
+  char* const name = XGetAtomName(display, typeAtom);
   if (!name) {
     return;
   }
@@ -1228,20 +1231,33 @@ setClipboardFormats(PuglView* const         view,
 
   board->formatStrings = newFormatStrings;
 
+  // Some X11 clients (like xterm and xclip) only offer UTF-8 as UTF8_STRING
+  bool gotUtf8 = false;
+  for (unsigned long i = 0; i < numFormats; ++i) {
+    gotUtf8 = gotUtf8 || formats[i] == atoms->text_plain_utf8;
+  }
+
   bool gotPlain = false;
   for (unsigned long i = 0; i < numFormats; ++i) {
     if (formats[i]) {
       if (formats[i] == atoms->text_plain) {
         gotPlain = true;
+      } else if (formats[i] == atoms->UTF8_STRING) {
+        if (!gotUtf8) {
+          appendClipboardFormat(
+            display, board, formats[i], atoms->text_plain_utf8);
+          gotUtf8 = true;
+        }
       } else {
-        appendClipboardFormat(display, board, formats[i]);
+        appendClipboardFormat(display, board, formats[i], formats[i]);
       }
     }
   }
 
   // Move text/plain last since xwayland puts encoded UTF-8 there
   if (gotPlain) {
-    appendClipboardFormat(display, board, atoms->text_plain);
+    appendClipboardFormat(
+      display, board, atoms->text_plain, atoms->text_plain);
   }
 
   return PUGL_SUCCESS;

@@ -60,6 +60,7 @@ typedef struct {
   Atom XdndStatus;
   Atom XdndTypeList;
   Atom text_plain;
+  Atom text_plain_utf8;
   Atom text_uri_list;
 } PuglX11Atoms;
 
