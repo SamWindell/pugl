@@ -1173,7 +1173,11 @@ appendClipboardFormat(Display* const          display,
                       const Atom              atom)
 {
   char* const name = XGetAtomName(display, atom);
-  if (name && strchr(name, '/')) { // MIME type (hopefully)
+  if (!name) {
+    return;
+  }
+
+  if (strchr(name, '/')) { // MIME type (hopefully)
     const size_t nameLen    = strlen(name);
     char* const  nameString = (char*)calloc(nameLen + 1, 1);
     memcpy(nameString, name, nameLen + 1);
@@ -1182,6 +1186,8 @@ appendClipboardFormat(Display* const          display,
     board->formatStrings[board->numFormats] = nameString;
     ++board->numFormats;
   }
+
+  XFree(name);
 }
 
 static PuglStatus
@@ -1200,6 +1206,9 @@ setClipboardFormats(PuglView* const         view,
   }
 
   board->numFormats = 0;
+  if (!numFormats) {
+    return PUGL_FAILURE; // Avoid freeing the arrays with a zero size realloc
+  }
 
   // Enlarge formats array
   Atom* const newFormats =
