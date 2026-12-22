@@ -1420,6 +1420,12 @@ puglApplySizeHint(PuglView* const view, const PuglSizeHint hint)
     return PUGL_SUCCESS;
   }
 
+  if (view->parent) {
+    // The size of an embedded view is explicitly set, so must not be involved
+    // in any constraint-based layout that would fight with that
+    return PUGL_SUCCESS;
+  }
+
   NSScreen* const screen      = viewScreen(view);
   const double    scaleFactor = [screen backingScaleFactor];
 
@@ -1609,7 +1615,9 @@ puglRealize(PuglView* view)
   [impl->wrapperView initWithFrame:framePt];
 
   // Set wrapperView size constraints
-  [impl->wrapperView setTranslatesAutoresizingMaskIntoConstraints:NO];
+  if (!view->parent) {
+    [impl->wrapperView setTranslatesAutoresizingMaskIntoConstraints:NO];
+  }
   puglReconfigure(view);
 
   // Create draw view to be rendered to
